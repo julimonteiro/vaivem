@@ -48,6 +48,8 @@ final class Chat {
 
         scroll = new ScrollView(a);
         list = column();
+        list.setGravity(Gravity.BOTTOM);
+        scroll.setFillViewport(true);
         list.setPadding(dp(12), dp(4), dp(12), dp(8));
         scroll.addView(list);
         view.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -133,7 +135,7 @@ final class Chat {
         if (all.length() == 0 && waiting.isEmpty()) {
             TextView t = text("Nada por aqui ainda.\nEscreva abaixo, toque em + ou use “Compartilhar → Vaivém”.", 15, R.color.faint);
             t.setGravity(Gravity.CENTER);
-            t.setPadding(dp(24), dp(80), dp(24), 0);
+            t.setPadding(dp(24), 0, dp(24), dp(80));
             list.addView(t);
         }
         int items = all.length() + waiting.size();
