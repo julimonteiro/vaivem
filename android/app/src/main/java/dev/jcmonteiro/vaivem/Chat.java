@@ -305,7 +305,7 @@ final class Chat {
             GradientDrawable frame = round(R.color.card, 14);
             gone.setBackground(frame);
             gone.setPadding(dp(14), dp(12), dp(14), dp(12));
-            parent.addView(gone, new LinearLayout.LayoutParams(-2, -2));
+            parent.addView(gone, parent.indexOfChild(img), new LinearLayout.LayoutParams(-2, -2));
         });
     }
 
