@@ -1,6 +1,6 @@
 <resources>
-    <color name="page">#1C2B66</color>
-    <color name="page_end">#062E60</color>
+    <color name="page">#101112</color>
+    <color name="page_end">#101112</color>
     <color name="ink">#F3F5FC</color>
     <color name="faint">#AAB6DA</color>
     <color name="mine">#2C3F80</color>

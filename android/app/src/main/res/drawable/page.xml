@@ -1,4 +1,4 @@
-<!-- the same navy as the app icon -->
+<!-- neutral dark; the icon colours stay on the bubbles and buttons -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <gradient android:angle="270" android:startColor="@color/page" android:endColor="@color/page_end" />
 </shape>
