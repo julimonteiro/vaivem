@@ -1,5 +1,16 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="24" android:viewportHeight="24">
-    <group android:scaleX="0.6" android:scaleY="0.6" android:pivotX="12" android:pivotY="12">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M7,4 L2,9 L7,14 L7,10.5 L14,10.5 L14,7.5 L7,7.5 Z M17,10 L17,13.5 L10,13.5 L10,16.5 L17,16.5 L17,20 L22,15 Z" />
-    </group>
+<!-- Moto style: rounded outline, blue to pink to orange -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M43,34 L34,43 L43,52 M34,43 H74 M65,56 L74,65 L65,74 M74,65 H34"
+        android:strokeWidth="4.6" android:strokeLineCap="round" android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="42" android:startY="34" android:endX="66" android:endY="74">
+                <item android:offset="0" android:color="#FF6DB3F8" />
+                <item android:offset="0.4" android:color="#FFC679C4" />
+                <item android:offset="0.7" android:color="#FFF26D6D" />
+                <item android:offset="1" android:color="#FFFFA85C" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>
