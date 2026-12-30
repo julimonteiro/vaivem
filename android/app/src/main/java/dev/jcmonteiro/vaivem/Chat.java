@@ -3,6 +3,8 @@ package dev.jcmonteiro.vaivem;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.provider.Settings;
@@ -14,6 +16,7 @@ import android.widget.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -31,17 +34,21 @@ final class Chat {
     Chat(Activity activity) {
         a = activity;
         view = column();
-        view.setBackgroundColor(a.getColor(R.color.page));
+        view.setBackgroundResource(R.drawable.page);
 
         LinearLayout header = new LinearLayout(a);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(20), dp(14), dp(8), dp(10));
+        header.setPadding(dp(8), dp(10), dp(8), dp(6));
+        header.addView(new View(a), new LinearLayout.LayoutParams(dp(48), dp(1)));
         LinearLayout names = column();
-        names.addView(text("Vaivém", 22, R.color.ink));
-        state = text("", 13, R.color.faint);
+        names.setGravity(Gravity.CENTER_HORIZONTAL);
+        TextView title = text("Vaivém", 17, R.color.ink);
+        title.setTypeface(Typeface.SERIF);
+        names.addView(title);
+        state = text("", 12, R.color.faint);
         names.addView(state);
         header.addView(names, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView more = button("⋮", "Opções");
+        TextView more = circle("⋮", "Opções", android.R.color.transparent, R.color.ink, 20);
         more.setOnClickListener(this::menu);
         header.addView(more);
         view.addView(header);
@@ -50,27 +57,35 @@ final class Chat {
         list = column();
         list.setGravity(Gravity.BOTTOM);
         scroll.setFillViewport(true);
-        list.setPadding(dp(12), dp(4), dp(12), dp(8));
+        list.setPadding(dp(16), dp(4), dp(16), dp(12));
         scroll.addView(list);
         view.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        LinearLayout composer = new LinearLayout(a);
-        composer.setGravity(Gravity.CENTER_VERTICAL);
-        composer.setPadding(dp(6), dp(6), dp(6), dp(10));
-        TextView attach = button("+", "Enviar arquivo");
-        attach.setOnClickListener(v -> a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), PICK));
-        composer.addView(attach);
+        LinearLayout composer = column();
+        GradientDrawable card = round(R.color.card, 26);
+        card.setStroke(dp(1), a.getColor(R.color.line));
+        composer.setBackground(card);
+        composer.setPadding(dp(8), dp(6), dp(8), dp(8));
         EditText input = new EditText(a);
-        input.setHint("Mandar texto pro Mac");
-        input.setMaxLines(4);
+        input.setHint("Mandar pro Mac…");
+        input.setTextSize(16);
+        input.setMaxLines(6);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setTextColor(a.getColor(R.color.ink));
         input.setHintTextColor(a.getColor(R.color.faint));
-        input.setBackground(round(R.color.theirs, 22));
-        input.setPadding(dp(16), dp(10), dp(16), dp(10));
-        composer.addView(input, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView send = button("➤", "Enviar texto");
+        input.setBackground(null);
+        input.setPadding(dp(10), dp(10), dp(10), dp(12));
+        composer.addView(input);
+
+        LinearLayout actions = new LinearLayout(a);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        TextView attach = circle("+", "Enviar arquivo", R.color.card, R.color.ink, 22);
+        ((GradientDrawable) attach.getBackground()).setStroke(dp(1), a.getColor(R.color.line));
+        attach.setOnClickListener(v -> a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), PICK));
+        actions.addView(attach, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        actions.addView(new View(a), new LinearLayout.LayoutParams(0, 1, 1));
+        TextView send = circle("↑", "Enviar texto", R.color.accent, R.color.on_accent, 22);
         send.setOnClickListener(v -> {
             String t = input.getText().toString();
             if (t.trim().isEmpty()) return;
@@ -82,8 +97,15 @@ final class Chat {
                 toast("Não consegui guardar o texto");
             }
         });
-        composer.addView(send);
-        view.addView(composer);
+        GradientDrawable arrows = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[] {0xFF6DB3F8, 0xFFC679C4, 0xFFF26D6D, 0xFFFFA85C});
+        arrows.setCornerRadius(dp(24));
+        send.setBackground(arrows);
+        actions.addView(send, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        composer.addView(actions);
+        LinearLayout.LayoutParams around = new LinearLayout.LayoutParams(-1, -2);
+        around.setMargins(dp(10), dp(4), dp(10), dp(10));
+        view.addView(composer, around);
     }
 
     void picked(Intent data) {
@@ -133,7 +155,8 @@ final class Chat {
         List<Queue.Job> waiting = Prefs.queue(a).all();
         for (Queue.Job j : waiting) pending(j);
         if (all.length() == 0 && waiting.isEmpty()) {
-            TextView t = text("Nada por aqui ainda.\nEscreva abaixo, toque em + ou use “Compartilhar → Vaivém”.", 15, R.color.faint);
+            TextView t = text("O que vai pro Mac hoje?", 24, R.color.ink);
+            t.setTypeface(Typeface.SERIF);
             t.setGravity(Gravity.CENTER);
             t.setPadding(dp(24), 0, dp(24), dp(80));
             list.addView(t);
@@ -146,41 +169,48 @@ final class Chat {
     private void done(JSONObject o) {
         boolean in = o.optBoolean("in"), isText = o.optString("kind").equals("text");
         String id = o.optString("id"), title = o.optString("title"), value = o.optString("value");
-        LinearLayout bubble = bubble(!in);
-        if (!isText && Format.isPicture(title) && (in || Thumbs.file(a, id).exists())) picture(bubble, id, in ? value : null);
-        TextView body = text(isText ? value : title, 15, R.color.ink);
-        body.setMaxLines(8);
-        body.setEllipsize(TextUtils.TruncateAt.END);
-        bubble.addView(body);
-        String meta = join(Format.size(o.optLong("size")), Format.time(o.optLong("at")));
-        if (!meta.isEmpty()) bubble.addView(text(meta, 12, R.color.faint));
-        if (isText) bubble.setOnClickListener(v -> a.startActivity(Notices.copy(a, id)));
-        else if (in) bubble.setOnClickListener(v -> {
+        LinearLayout message = message(!in);
+        LinearLayout content = in || !isText ? message : bubble(message);
+        boolean pictured = !isText && Format.isPicture(title) && (in || Thumbs.file(a, id).exists());
+        if (pictured) picture(content, id, in ? value : null);
+        if (isText) content.addView(words(value, in));
+        else if (!pictured) content.addView(file(title, Format.size(o.optLong("size"))));
+        String meta = join(pictured ? title : "", Format.time(o.optLong("at")));
+        if (!meta.isEmpty()) {
+            TextView when = text(meta, 12, R.color.faint);
+            when.setPadding(dp(4), dp(4), dp(4), 0);
+            message.addView(when, new LinearLayout.LayoutParams(-2, -2));
+        }
+        View.OnClickListener open = null;
+        if (isText) open = v -> a.startActivity(Notices.copy(a, id));
+        else if (in) open = v -> {
             try {
                 a.startActivity(Notices.view(value, title));
             } catch (RuntimeException e) {
                 toast("Abra pela pasta Download/Vaivém");
             }
-        });
+        };
+        if (open != null) message.setOnClickListener(open);
     }
 
     private void pending(Queue.Job j) {
-        LinearLayout bubble = bubble(true);
         boolean file = j.file != null;
-        TextView body = text(file ? j.name : j.text, 15, R.color.ink);
-        body.setMaxLines(8);
-        body.setEllipsize(TextUtils.TruncateAt.END);
-        bubble.addView(body);
+        LinearLayout message = message(true);
+        LinearLayout content = file ? message : bubble(message);
+        content.addView(file ? file(j.name, Format.size(j.file.length())) : words(j.text, false));
         String[] p = Prefs.of(a).getString("progress", "").split(":");
         boolean sending = !j.failed && p.length == 2 && p[0].equals(j.id);
         if (sending && file) {
             ProgressBar bar = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
             bar.setProgress(Integer.parseInt(p[1]));
-            bubble.addView(bar, new LinearLayout.LayoutParams(dp(200), -2));
+            bar.setProgressTintList(ColorStateList.valueOf(a.getColor(R.color.accent)));
+            content.addView(bar, new LinearLayout.LayoutParams(dp(200), -2));
         }
-        bubble.addView(text(j.failed ? "Não foi enviado · toque" : sending && file ? "enviando · " + p[1] + "%" : "na fila · toque para cancelar",
-                12, j.failed ? R.color.bad : R.color.faint));
-        bubble.setOnClickListener(v -> {
+        TextView status = text(j.failed ? "Não foi enviado · toque" : sending && file ? "enviando · " + p[1] + "%" : "na fila · toque para cancelar",
+                12, j.failed ? R.color.bad : R.color.faint);
+        status.setPadding(dp(4), dp(4), dp(4), 0);
+        message.addView(status, new LinearLayout.LayoutParams(-2, -2));
+        message.setOnClickListener(v -> {
             AlertDialog.Builder d = new AlertDialog.Builder(a).setTitle(file ? j.name : "Texto")
                     .setNegativeButton("Fechar", null)
                     .setPositiveButton("Remover da fila", (x, w) -> {
@@ -194,6 +224,55 @@ final class Chat {
             });
             d.show();
         });
+    }
+
+    /** One entry of the conversation, aligned to its side. */
+    private LinearLayout message(boolean mine) {
+        LinearLayout m = column();
+        m.setGravity(mine ? Gravity.END : Gravity.START);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = dp(18);
+        list.addView(m, p);
+        return m;
+    }
+
+    private LinearLayout bubble(LinearLayout message) {
+        LinearLayout b = column();
+        b.setBackground(round(R.color.mine, 20));
+        b.setPadding(dp(16), dp(11), dp(16), dp(11));
+        message.addView(b, new LinearLayout.LayoutParams(-2, -2));
+        return b;
+    }
+
+    private TextView words(String s, boolean fromMac) {
+        TextView t = text(s, fromMac ? 17 : 16, R.color.ink);
+        if (fromMac) {
+            t.setTypeface(Typeface.SERIF);
+            t.setPadding(dp(4), 0, dp(4), 0);
+        }
+        t.setLineSpacing(0, 1.2f);
+        t.setMaxWidth((int) (screen() * (fromMac ? 0.94 : 0.74)));
+        t.setMaxLines(14);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        return t;
+    }
+
+    /** A file is an attachment card: name, then type and size. */
+    private LinearLayout file(String name, String size) {
+        LinearLayout c = column();
+        GradientDrawable g = round(R.color.card, 14);
+        g.setStroke(dp(1), a.getColor(R.color.line));
+        c.setBackground(g);
+        c.setPadding(dp(14), dp(12), dp(14), dp(12));
+        TextView n = text(name, 15, R.color.ink);
+        n.setMaxLines(2);
+        n.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+        c.addView(n);
+        int dot = name.lastIndexOf('.');
+        c.addView(text(join(dot > 0 ? name.substring(dot + 1).toUpperCase(Locale.ROOT) : "Arquivo", size), 12, R.color.faint));
+        c.setMinimumWidth(dp(200));
+        c.setLayoutParams(new LinearLayout.LayoutParams((int) (screen() * 0.62), -2));
+        return c;
     }
 
     private void menu(View anchor) {
@@ -214,26 +293,24 @@ final class Chat {
         m.show();
     }
 
-    private LinearLayout bubble(boolean mine) {
-        LinearLayout b = column();
-        b.setBackground(round(mine ? R.color.mine : R.color.theirs, 18));
-        b.setPadding(dp(12), dp(9), dp(12), dp(8));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams((int) (a.getResources().getDisplayMetrics().widthPixels * 0.72), -2);
-        p.gravity = mine ? Gravity.END : Gravity.START;
-        p.topMargin = dp(8);
-        list.addView(b, p);
-        return b;
-    }
-
-    private void picture(LinearLayout bubble, String id, String uri) {
+    private void picture(LinearLayout parent, String id, String uri) {
         ImageView img = new ImageView(a);
         img.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        img.setBackground(round(R.color.page, 12));
+        img.setBackground(round(R.color.card, 14));
         img.setClipToOutline(true);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(160));
-        p.bottomMargin = dp(6);
-        bubble.addView(img, p);
-        Thumbs.into(img, id, uri);
+        parent.addView(img, new LinearLayout.LayoutParams((int) (screen() * 0.62), dp(180)));
+        Thumbs.into(img, id, uri, () -> {
+            img.setVisibility(View.GONE);
+            TextView gone = text("A foto não está mais no celular", 14, R.color.faint);
+            GradientDrawable frame = round(R.color.card, 14);
+            gone.setBackground(frame);
+            gone.setPadding(dp(14), dp(12), dp(14), dp(12));
+            parent.addView(gone, new LinearLayout.LayoutParams(-2, -2));
+        });
+    }
+
+    private int screen() {
+        return a.getResources().getDisplayMetrics().widthPixels;
     }
 
     private LinearLayout column() {
@@ -250,12 +327,14 @@ final class Chat {
         return t;
     }
 
-    private TextView button(String glyph, String description) {
-        TextView t = text(glyph, 24, R.color.accent);
+    private TextView circle(String glyph, String description, int fill, int ink, int size) {
+        TextView t = text(glyph, size, ink);
         t.setContentDescription(description);
         t.setGravity(Gravity.CENTER);
+        t.setIncludeFontPadding(false);
+        t.setBackground(round(fill, 24));
         t.setMinWidth(dp(48));
-        t.setMinHeight(dp(48));
+        t.setMinHeight(dp(40));
         return t;
     }
 
