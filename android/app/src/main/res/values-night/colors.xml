@@ -1,0 +1,10 @@
+<resources>
+    <color name="page">#101112</color>
+    <color name="ink">#ECECEC</color>
+    <color name="faint">#9A9A9A</color>
+    <color name="theirs">#242628</color>
+    <color name="mine">#173A5C</color>
+    <color name="accent">#7DB7F0</color>
+    <color name="ok">#81C784</color>
+    <color name="bad">#F2B8B5</color>
+</resources>

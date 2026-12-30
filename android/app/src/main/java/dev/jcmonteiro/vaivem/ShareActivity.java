@@ -1,16 +1,12 @@
 package dev.jcmonteiro.vaivem;
 
 import android.app.Activity;
-import android.content.ContentResolver;
 import android.content.Intent;
-import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.OpenableColumns;
 import android.widget.TextView;
 import android.widget.Toast;
-import java.io.*;
-import java.nio.file.Files;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,27 +41,10 @@ public class ShareActivity extends Activity {
     }
 
     private void queue(List<Uri> uris, CharSequence text) {
-        Queue queue = Prefs.queue(this);
-        int ok = 0, bad = 0;
-        for (Uri uri : uris) {
-            // only content:// — a file:// path could point at this app's own secrets
-            if (uri == null || !ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) {
-                bad++;
-                continue;
-            }
-            File copy = queue.newData();
-            try (InputStream s = getContentResolver().openInputStream(uri)) {
-                Files.copy(s, copy.toPath());
-                queue.addFile(name(uri), copy);
-                ok++;
-            } catch (IOException | RuntimeException e) {
-                copy.delete();
-                bad++;
-            }
-        }
+        int bad = Intake.files(this, uris), ok = uris.size() - bad;
         if (uris.isEmpty() && text != null && text.length() > 0) {
             try {
-                queue.addText(text.toString());
+                Prefs.queue(this).addText(text.toString());
                 ok++;
             } catch (IOException e) {
                 bad++;
@@ -79,13 +58,5 @@ public class ShareActivity extends Activity {
             Toast.makeText(getApplicationContext(), message, Toast.LENGTH_LONG).show();
             finish();
         });
-    }
-
-    private String name(Uri uri) {
-        try (Cursor c = getContentResolver().query(uri, new String[] {OpenableColumns.DISPLAY_NAME}, null, null, null)) {
-            if (c != null && c.moveToFirst() && c.getString(0) != null) return c.getString(0);
-        }
-        String last = uri.getLastPathSegment();
-        return last == null ? "arquivo" : last;
     }
 }

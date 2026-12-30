@@ -113,6 +113,10 @@ public class SyncService extends Service {
         Prefs.of(c).edit().putLong("queue", System.nanoTime()).apply();
     }
 
+    private void online(boolean yes) {
+        Prefs.of(this).edit().putBoolean("online", yes).apply();
+    }
+
     private void sendLoop() {
         Queue queue = Prefs.queue(this);
         Map<String, long[]> later = new HashMap<>(); // id -> {not before, delay}
@@ -142,14 +146,20 @@ public class SyncService extends Service {
                     if (job.file == null) Prefs.api(this).text(job.id, job.text);
                     else {
                         int[] shown = {-1};
+                        Queue.Job current = job;
                         String name = job.name;
                         Prefs.api(this).upload(job.id, job.file, name, (sent, total) -> {
                             awake.acquire(HOLD);
                             int pct = (int) (100 * sent / Math.max(total, 1));
-                            if (pct != shown[0]) status("Enviando " + name + " · " + (shown[0] = pct) + "%");
+                            if (pct != shown[0]) {
+                                status("Enviando " + name + " · " + (shown[0] = pct) + "%");
+                                Prefs.of(this).edit().putString("progress", current.id + ":" + pct).apply();
+                            }
                         });
                     }
-                    History.add(this, job.id, false, job.file == null ? "text" : "file", title, job.text);
+                    long size = job.file == null ? 0 : job.file.length();
+                    if (job.file != null && Format.isPicture(job.name)) Thumbs.save(this, job.id, job.file);
+                    History.add(this, job.id, false, job.file == null ? "text" : "file", title, job.text, size);
                     queue.done(job.id);
                     later.remove(job.id);
                     queueChanged(this);
@@ -186,13 +196,17 @@ public class SyncService extends Service {
 
     private void receiveLoop() {
         long wait = FIRST_WAIT;
+        boolean connected = false;
         while (running) {
             boolean failed = false;
             String key = Prefs.key(this);
             if (key == null) return;
             try {
                 Api api = Prefs.api(this);
-                List<Api.Item> items = api.outbox(50);
+                // a first quick question, so the screen learns at once that the Mac answers
+                List<Api.Item> items = api.outbox(connected ? 50 : 0);
+                connected = true;
+                online(true);
                 synchronized (RECEIVING) {
                     for (Api.Item item : items) {
                         if (!running) return;
@@ -211,6 +225,8 @@ public class SyncService extends Service {
             } catch (IOException e) {
                 if (unpaired(e, key)) return;
                 failed = true;
+                connected = false;
+                online(false);
             } catch (RuntimeException e) {
                 Log.e("vaivem", "receive", e);
                 failed = true;
@@ -232,11 +248,11 @@ public class SyncService extends Service {
         int notice = item.id.hashCode();
         if (!History.has(this, item.id)) { // already saved but the ack was lost
             if (item.kind.equals("text")) {
-                History.add(this, item.id, true, "text", preview(item.text), item.text);
+                History.add(this, item.id, true, "text", preview(item.text), item.text, 0);
                 Notices.show(this, notice, "Texto do Mac (toque para copiar)", preview(item.text), Notices.copy(this, item.id));
             } else {
                 Uri saved = fetch(api, item);
-                History.add(this, item.id, true, "file", item.name, saved.toString());
+                History.add(this, item.id, true, "file", item.name, saved.toString(), item.size);
                 Notices.show(this, notice, "Arquivo do Mac", item.name, Notices.view(saved.toString(), item.name));
                 status("Conectado ao Mac");
             }

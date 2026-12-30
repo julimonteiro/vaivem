@@ -17,10 +17,11 @@ final class History {
         }
     }
 
-    static synchronized void add(Context c, String id, boolean in, String kind, String title, String value) {
+    static synchronized void add(Context c, String id, boolean in, String kind, String title, String value, long size) {
         try {
             JSONArray old = all(c), now = new JSONArray();
-            now.put(new JSONObject().put("id", id).put("in", in).put("kind", kind).put("title", title).put("value", value));
+            now.put(new JSONObject().put("id", id).put("in", in).put("kind", kind).put("title", title).put("value", value)
+                    .put("size", size).put("at", System.currentTimeMillis()));
             for (int i = 0; i < old.length() && now.length() < LIMIT; i++) now.put(old.get(i));
             Prefs.of(c).edit().putString("history", now.toString()).commit();
         } catch (JSONException e) {

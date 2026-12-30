@@ -1,0 +1,11 @@
+<resources>
+    <color name="ic_bg">#2F5D8A</color>
+    <color name="page">#FAFAFA</color>
+    <color name="ink">#1A1A1A</color>
+    <color name="faint">#6B6B6B</color>
+    <color name="theirs">#ECECEE</color>
+    <color name="mine">#D9E8F8</color>
+    <color name="accent">#1F5F9E</color>
+    <color name="ok">#2E7D32</color>
+    <color name="bad">#B3261E</color>
+</resources>
