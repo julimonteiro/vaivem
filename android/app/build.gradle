@@ -1,0 +1,37 @@
+apply plugin: 'com.android.application'
+
+// Your server's address stays out of git: set vaivem.url=https://vaivem.example.com in local.properties.
+def local = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) localFile.withInputStream { local.load(it) }
+
+android {
+    namespace 'dev.jcmonteiro.vaivem'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'dev.jcmonteiro.vaivem'
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'SERVER_URL', "\"${local.getProperty('vaivem.url', '')}\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    // sideloaded only: the local debug key signs it, but the app is not debuggable
+    buildTypes { release { signingConfig signingConfigs.debug } }
+    lint { checkReleaseBuilds false }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// test libraries already on this machine, so --offline builds work: JUnit ships with Gradle
+dependencies {
+    testImplementation fileTree(dir: new File(gradle.gradleHomeDir, 'lib'), include: ['junit-*.jar', 'hamcrest-core-*.jar'])
+    testImplementation fileTree(dir: new File(gradle.gradleUserHomeDir, 'caches/modules-2/files-2.1/org.json/json/20240303'), include: '**/*.jar')
+}
